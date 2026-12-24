@@ -1,0 +1,8 @@
+--- 
+- name: Deploy AWS Observability & SRE lab over AWS SSM 
+  hosts: obs-host
+  become: true
+  roles:
+    - docker
+    - stack
+    

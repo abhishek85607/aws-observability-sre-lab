@@ -1,0 +1,17 @@
+groups:
+  - name: api_slo_recording_rules
+    interval: 15s
+    rules:
+      - record: api:http_requests:rate5m
+        expr: sum(rate(http_requests_total{service="api-service"}[5m]))
+
+      - record: api:http_requests_5xx:rate5m
+        expr: sum(rate(http_requests_total{service="api-service",status=~"5.."}[5]))
+      - record: api:http_error_ratio:rate5m
+        expr: |
+          (sum(rate(http_requests_total{service="api-service",status=~"5.."}[5])) or vector(0))
+          / 
+          clamp_min(sum(rate(http_requests_total{service="api-service"}[5])), 0.001)
+
+      - record: api:http_latency_p99:5m
+        expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service="api-service"}[5m])))

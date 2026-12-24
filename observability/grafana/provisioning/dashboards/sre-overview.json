@@ -1,0 +1,51 @@
+{
+    "id": null,
+    "uid": "sre-lab-overview",
+    "title": "AWS Observability SRE lab - Overview",
+    "tags": ["sre", "prometheus", "loki"],
+    "timezone": "browser",
+    "schemaVersion": 39,
+    "version": 1,
+    "refresh": "15s",
+    "panels": [
+        {
+            "id": 1,
+            "type": "timeseries",
+            "title": "API Request Rate (req/s)",
+            "gridPos": { "h": 8, "w": 12, "x": 0, "y":0},
+            "datasources": { "type": "prometheus", "uid": "Prometheus"},
+            "targets": [
+                {"expr": "api:http_requests:rate5m", "legendFormat": "Total req/s", "refId": "A"}
+            ]
+        },
+        {
+            "id": 2,
+            "type": "timeseries",
+            "title": "5xx Error Ratio (SLO < 1%)",
+            "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0},
+            "datasources": { "type": "prometheus", "uid": "Prometheus" },
+            "targets": [
+                { "expr": "api:http_error_ratio:rate5m * 100", "legendFormat": "5xx %", "refId": "A"}
+            ]
+        },
+        {
+            "id": 3,
+            "type": "timeseries",
+            "title": "p99 Latency ( SLO < 0.5s)",
+            "gridPos": { "h": 8, "w": 12, "x":0, "y": 8},
+            "targets": [
+                { "expr": "api:http_latency_p99:5m", "legendFormat": "p99 (s)", "refId": "A"}
+            ]
+        },
+        {
+            "id": 4,
+            "type": "logs",
+            "title": "Live Error Logs (Loki via Alloy)",
+            "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+            "datasources": { "type": "loki", "uid": "Loki" },
+            "targets": [
+                { "expr": "{container=~\".*api-service.*\"} |= \"error\"", "refId": "A" }
+            ]
+        }
+    ]
+}

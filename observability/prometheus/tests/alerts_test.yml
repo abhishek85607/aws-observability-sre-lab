@@ -1,0 +1,40 @@
+rule_files:
+  - ../rules/alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="api-service",instance="api-service:3000"}'
+        values: '0 0 0'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ApiServiceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: api-service
+              job: api-service
+              instance: api-service:3000
+            exp_annotations:
+              summary: "api-service is down"
+              description: "prometheus cannot scrape api-service:3000."
+              runbook_url: "docs/runbooks/service-down.md"
+
+
+  - interval: 1m
+    input_series:
+      - series: 'api:http_error_ratio:rate5m'
+        values: '0.05 0.05 0.05'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: HighErrorRate5xx
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: api-service
+            exp_annotations:
+              summary: "High 5xx error rate on api-service"
+              description: "5xx error ratio is 5% (SLO targets: < 1%)."
+              runbook_url: "docs/runbooks/high-error-rate.md"            

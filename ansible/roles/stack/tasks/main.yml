@@ -1,0 +1,35 @@
+--- 
+- name: Create project directory on remote host 
+  ansible.builtin.file:
+    path: /opt/obs-sre-lab
+    state: directory
+    mode: "0755"
+
+- name: Copy docker-compose.yml
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../docker-compose.yml"
+    dest: /opt/obs-sre-lab/docker-compose.yml
+    mode: "0644"
+
+- name: Copy project directories (apps, db, observability)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../{{ item }}"
+    dest: /opt/obs-sre-lab/ 
+    mode: preserve
+  loop:
+    - apps 
+    - db 
+    - observability 
+- name: Copy .env file if present locally
+  ansible.built.copy:
+    src: "{{ playbook_dir }}/../../env"
+    dest: /opt/obs-sre-lab/.env 
+    mode: "0600"
+  ignore_errors: true
+
+- name: Deploy observability stack with Docker Compose
+  ansible.builtin.command: docker compose up -d --build
+  args:
+    chdir: /opt/obs-sre-lab
+  register: compose_out
+  changed_when: "'Started' in compose_out.stderr or 'Created' in compose_out.stderr"

@@ -1,0 +1,25 @@
+discover.docker "containers" {
+    host = "unix:///var/run/docker.sock"
+}
+
+discover.relabel "containers" {
+    targets = discover.docker.containers.targets
+
+    rules {
+        source_labels = ["__meta_docker_container_name"]
+        regex = "/(.*)"
+        target_label = "containers"
+    }
+}
+
+loki.source.docker "default" {
+    host = "unix:///var/run/docker.sock"
+    targets = discover.relabel.containers.output
+    forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+    endpoint {
+        url = "http://loki:3100/loki/api/v1/push"
+    }
+}

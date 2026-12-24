@@ -1,0 +1,22 @@
+# Environment & Secrets
+.env 
+*.pem
+*.key
+
+# Terraform 
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+
+#Node.js
+**/node_modules/
+*.log
+
+
+# OS / Editor
+.DS_store
+Thumbs.db
+.vscode/

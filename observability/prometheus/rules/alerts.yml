@@ -1,0 +1,57 @@
+groups:
+  - name: sre_lab_alerts
+    rules:
+      - alert: HighErrorRate5xx
+        expr: api:http_error_ratio:rate5m > 0.01
+        for: 1m
+        labels:
+          severity: critical
+          service: api-service
+        annotations:
+          summary: "High 5xx error rate on api-service"
+          description: "5xx error ratio is {{ $value | humamizePercentage }} (SLO target: < 1%)."
+          runbook_url: "docs/runbooks/high-error-rate.md"
+
+      - alert: HighLatencyP99
+        expr: api:http_latency_p99:5m > 0.5
+        for: 2m
+        labels:
+          severity: warning
+          service: api-service
+        annotations:
+          summary: "p99 latency breached 500ms SLO"
+          description: "Current p99 latency is {{ $value | humanizeDuration }}."
+          runbook_url: "docs/runbooks/high-latency.md"
+
+      - alert: ApiServiceDown
+        expr: up{job="api-service"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: api-service
+        annotations:
+          summary: "api-service is down"
+          description: "Prometheus cannot scrape api-service:3000."
+          runbook_url: "docs/runbooks/service-down.md"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: postgres 
+        annotations:
+          summary: "PostgresSQL database is down"
+          description: "postgres_exporter reports pg_up == 0."
+          runbook_url: "docs/runbooks/postgres-down.md"
+
+      - alert: HighHostCpu
+        expr: 100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 85
+        for: 2m
+        labels:
+          severity: warning
+          service: host 
+        annotations:
+          summary: "High CPU usage on host"
+          description: "CPU usage is {{ $value | printf \"%.1f\"}}%."
+          runbook_url: "docs/runbooks/high-cpu.md"

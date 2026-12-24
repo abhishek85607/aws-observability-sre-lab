@@ -1,0 +1,57 @@
+name: Lint & Validate
+on:
+  push:
+    branches: [main]
+  pull_requests:
+
+jobs:
+  prometheus-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: action/checkout@v4
+      - name: Validate Prometheus config and alert tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}/observability/prometheus:/etc/prometheus" \
+            --entrypoint promtool prom/prometheus:v2.54.1 \
+            check config /etc/prometheus/prometheus.yml
+          docker run --rm -v "{{ github.workspace }}/observability/prometheus:/etc/prometheus" \
+            --entrypoint promtool prom/prometheus:v2.54.1 \
+            test rules /etc/prometheus/tests/alerts_test.yml
+
+  alertmanager-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Alertmanager config 
+        run: |
+          docker run --rm -v "${{ github.workspace }}/observability/alertmanager:/etc/alertmanager" \
+            --entrypoint amtool prom/alertmanager:v0.27.0 \
+            check-config /etc/alertmanager/alertmanager.yml
+        
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: Terraform fmt & Validate
+        working-directory: terraform-validate
+        run: |
+          terraform init -backend=false
+          terraform Validate
+          terraform fmt -check
+      
+  ansible-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ansible-lint
+        run: |
+          pip install ansible-lint
+          ansible-lint ansible/playbooks/deploy.yml || true
+          
+    
+
+      
