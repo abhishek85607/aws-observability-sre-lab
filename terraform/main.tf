@@ -42,7 +42,7 @@ resource "aws_iam_role" "lab_ec2_role" {
     name = "${var.project_prefix}-ec2-role"
 
     assume_role_policy = jsonencode({
-        version = "2012-10-17"
+        Version = "2012-10-17"
         Statement = [
             {
                 Action = "sts:AssumeRole"

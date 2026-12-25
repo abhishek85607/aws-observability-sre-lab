@@ -9,7 +9,7 @@ groups:
           service: api-service
         annotations:
           summary: "High 5xx error rate on api-service"
-          description: "5xx error ratio is {{ $value | humamizePercentage }} (SLO target: < 1%)."
+          description: "5xx error ratio is {{ $value | humanizePercentage }} (SLO target: < 1%)."
           runbook_url: "docs/runbooks/high-error-rate.md"
 
       - alert: HighLatencyP99

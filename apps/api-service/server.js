@@ -4,7 +4,7 @@ const { Pool } = require('pg');
 const client = require('prom-client');
 
 const app = express();
-const PORT = Process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 const SERVICE = 'api-service';
 
 // --- Prometheus Registry & Metrics ---
@@ -23,7 +23,7 @@ const httpRequestDuration = new client.Histogram({
     help: 'HTTP request latency in seconds',
     labelNames: ['service', 'method', 'route', 'status'],
     buckets: [0.05, 0.1, 0.25, 0.5, 1, 2, 5],
-    register: [register]
+    registers: [register]
 });
 
 // --- Postgres Pool ---
@@ -55,7 +55,7 @@ app.use((req, res, next )  => {
         const route = req.route ? req.route.path : req.path;
         const status = String(res.statusCode);
         httpRequestsTotal.inc({ service: SERVICE , method: req.method, route,status });
-        httpRequestDuration.observ({ service: SERVICE, method: req.method, route, status}, durationSec);
+        httpRequestDuration.observe({ service: SERVICE, method: req.method, route, status}, durationSec);
         log(res.statusCode >= 500 ? 'error' : 'info', 'request_completed',{
             method: req.method,
             path: req.path,

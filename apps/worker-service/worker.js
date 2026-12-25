@@ -3,7 +3,7 @@ const INTERVAL_MS = Number(process.env.INTERVAL_MS || 5000);
 
 function log(level, msg, extra = {}) {
     console.log(JSON.stringify({
-        timestamp: new Date().toISOStrings(),
+        timestamp: new Date().toISOString(),
         level,
         service: 'worker-service',
         msg,
@@ -28,6 +28,6 @@ async function pingApi(){
         });
     }
 }
-log('info', 'worker_started', { api_url: API_URL, interval_ms: INTERVAl_MS});
+log('info', 'worker_started', { api_url: API_URL, interval_ms: INTERVAL_MS});
 pingApi();
 setInterval(pingApi, INTERVAL_MS);

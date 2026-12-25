@@ -18,11 +18,11 @@
     mode: preserve
   loop:
     - apps 
-    - db 
+    - db
     - observability 
 - name: Copy .env file if present locally
-  ansible.built.copy:
-    src: "{{ playbook_dir }}/../../env"
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../.env"
     dest: /opt/obs-sre-lab/.env 
     mode: "0600"
   ignore_errors: true

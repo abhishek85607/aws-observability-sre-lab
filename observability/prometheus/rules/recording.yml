@@ -6,12 +6,12 @@ groups:
         expr: sum(rate(http_requests_total{service="api-service"}[5m]))
 
       - record: api:http_requests_5xx:rate5m
-        expr: sum(rate(http_requests_total{service="api-service",status=~"5.."}[5]))
+        expr: sum(rate(http_requests_total{service="api-service",status=~"5.."}[5m]))
       - record: api:http_error_ratio:rate5m
         expr: |
-          (sum(rate(http_requests_total{service="api-service",status=~"5.."}[5])) or vector(0))
+          (sum(rate(http_requests_total{service="api-service",status=~"5.."}[5m])) or vector(0))
           / 
-          clamp_min(sum(rate(http_requests_total{service="api-service"}[5])), 0.001)
+          clamp_min(sum(rate(http_requests_total{service="api-service"}[5m])), 0.001)
 
       - record: api:http_latency_p99:5m
         expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service="api-service"}[5m])))

@@ -23,7 +23,7 @@
             "type": "timeseries",
             "title": "5xx Error Ratio (SLO < 1%)",
             "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0},
-            "datasources": { "type": "prometheus", "uid": "Prometheus" },
+            "datasource": { "type": "prometheus", "uid": "Prometheus" },
             "targets": [
                 { "expr": "api:http_error_ratio:rate5m * 100", "legendFormat": "5xx %", "refId": "A"}
             ]
@@ -44,7 +44,7 @@
             "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
             "datasources": { "type": "loki", "uid": "Loki" },
             "targets": [
-                { "expr": "{container=~\".*api-service.*\"} |= \"error\"", "refId": "A" }
+                { "expr": "{containers=~\".*api-service.*\"} |= \"error\"", "refId": "A" }
             ]
         }
     ]

@@ -1,11 +1,11 @@
-discover.docker "containers" {
+discovery.docker "containers" {
     host = "unix:///var/run/docker.sock"
 }
 
-discover.relabel "containers" {
-    targets = discover.docker.containers.targets
+discovery.relabel "containers" {
+    targets = discovery.docker.containers.targets
 
-    rules {
+    rule {
         source_labels = ["__meta_docker_container_name"]
         regex = "/(.*)"
         target_label = "containers"
@@ -14,7 +14,7 @@ discover.relabel "containers" {
 
 loki.source.docker "default" {
     host = "unix:///var/run/docker.sock"
-    targets = discover.relabel.containers.output
+    targets = discovery.relabel.containers.output
     forward_to = [loki.write.local.receiver]
 }
 
